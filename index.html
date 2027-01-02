@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KumoBar — メニューバーを、すっきりと。</title>
+<meta name="description" content="macOS 27 のためのメニューバー管理アプリ。使わないアイコンを隠し、必要なときだけ Liquid Glass の Kumo Bar に呼び出せます。画面収録の許可は不要です。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070c19">
+<link rel="canonical" href="https://tsuqrea.github.io/kumobar-releases/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tsuqrea.github.io/kumobar-releases/">
+<meta property="og:image" content="https://tsuqrea.github.io/kumobar-releases/assets/app-icon.png">
+<meta property="og:title" content="KumoBar — メニューバーを、すっきりと。">
+<meta property="og:description" content="使わないアイコンを隠し、必要なときだけ呼び出す。macOS 27 のためのメニューバー管理アプリ。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>
+/* Applies the saved choices before the first paint. Dark and Japanese are the defaults. */
+(function (root) {
+  root.classList.add('js')
+  try {
+    if (localStorage.getItem('kumobar.theme') === 'light') root.dataset.theme = 'light'
+    var lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('kumobar.lang')
+    if (lang === 'en') {
+      root.classList.add('translating')
+      setTimeout(function () { root.classList.remove('translating') }, 1500)
+    }
+  } catch (error) {}
+})(document.documentElement)
+</script>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KumoBar",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 27.0 or later (Apple silicon)",
+  "downloadUrl": "https://github.com/TSUQREA/kumobar-releases/releases/latest",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "publisher": { "@type": "Organization", "name": "TENPIA INC." }
+}
+</script>
+</head>
+<body>
+
+<!-- Original glyphs on an 18-point grid. The cloud follows the same arcs as KumoBar's status item. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-kumo" viewBox="0 0 18 18"><path d="M4.092 13.25A2.342 2.342 0 0 1 3.146 8.765A2.321 2.321 0 0 0 4.462 7.198A3.814 3.814 0 0 1 11.577 6.404A2.321 2.321 0 0 0 13.568 7.684A2.784 2.784 0 0 1 13.466 13.25Z"/><path d="M5.25 10.25H12.75"/></symbol>
+    <symbol id="i-kumo-open" viewBox="0 0 18 18"><path fill="currentColor" stroke="none" d="M4.092 14A3.092 3.092 0 0 1 2.843 8.079A1.571 1.571 0 0 0 3.734 7.018A4.564 4.564 0 0 1 12.248 6.068A1.571 1.571 0 0 0 13.595 6.935A3.534 3.534 0 0 1 13.466 14ZM4.75 10.5A1.25 1.25 0 0 0 4.75 13H13.25A1.25 1.25 0 0 0 13.25 10.5Z"/></symbol>
+    <mask id="kumo-slash" maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18"><path fill="#fff" stroke="none" d="M0 0H18V18H0Z"/><path fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" d="M2.6 2L15.4 16.4"/></mask>
+    <symbol id="i-kumo-paused" viewBox="0 0 18 18"><path mask="url(#kumo-slash)" d="M4.092 13.25A2.342 2.342 0 0 1 3.146 8.765A2.321 2.321 0 0 0 4.462 7.198A3.814 3.814 0 0 1 11.577 6.404A2.321 2.321 0 0 0 13.568 7.684A2.784 2.784 0 0 1 13.466 13.25ZM5.25 10.25H10"/><path d="M2.6 2L15.4 16.4"/></symbol>
+    <mask id="kumo-dot" maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18"><path fill="#fff" stroke="none" d="M0 0H18V18H0Z"/><circle fill="#000" stroke="none" cx="15.5" cy="15.25" r="3.25"/></mask>
+    <symbol id="i-kumo-attention" viewBox="0 0 18 18"><path mask="url(#kumo-dot)" d="M4.092 13.25A2.342 2.342 0 0 1 3.146 8.765A2.321 2.321 0 0 0 4.462 7.198A3.814 3.814 0 0 1 11.577 6.404A2.321 2.321 0 0 0 13.568 7.684A2.784 2.784 0 0 1 13.466 13.25ZM5.25 10.25H12.75"/><circle fill="currentColor" stroke="none" cx="15.5" cy="15.25" r="2"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 18 18"><circle cx="9" cy="10.2" r="5.8"/><path d="M9 10.2V7M7.2 1.9h3.6"/></symbol>
+    <symbol id="i-weather" viewBox="0 0 18 18"><path d="M5 15h7.2a2.7 2.7 0 0 0 .3-5.4 3.9 3.9 0 0 0-7.5.5A2.5 2.5 0 0 0 5 15Z"/><path d="M12 6.3a2.7 2.7 0 1 1 2.6 3.1M12.6 1.6v.6M16.5 3.6l-.5.5M17 7.9h-.5"/></symbol>
+    <symbol id="i-load" viewBox="0 0 18 18"><path d="M3.5 14v-3M7.2 14V6.5M10.9 14V9.2M14.6 14V3.8"/></symbol>
+    <symbol id="i-cell" viewBox="0 0 18 18"><rect x="5.6" y="3.8" width="6.8" height="12" rx="1.9"/><path d="M8 1.8h2"/><rect class="solid" x="7.4" y="8" width="3.2" height="6" rx=".7"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 18 18"><path d="M4.1 14.2a6.6 6.6 0 1 1 9.8 0M9 10.4l2.8-3.3"/><circle class="solid" cx="9" cy="10.4" r="1.2"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 18 18"><path d="M6.4 3.6H5.6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h6.8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-.8M6.7 9h4.6M6.7 12h3"/><rect x="6.4" y="2" width="5.2" height="3.2" rx="1.2"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 18 18"><path d="M14.6 7.3A6 6 0 0 0 4 5.5M3.4 10.7A6 6 0 0 0 14 12.5M3.8 2.4v3.3h3.3M14.2 15.6v-3.3h-3.3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 18 18"><path d="M6.6 13.6V4.3l7.6-1.7v9.2"/><circle cx="4.8" cy="13.6" r="1.8"/><circle cx="12.4" cy="11.8" r="1.8"/></symbol>
+    <symbol id="i-words" viewBox="0 0 18 18"><path d="M2.4 13.8 5.8 4.6l3.4 9.2M3.5 11h4.6M11 5.6h5M13.5 4v1.6c0 3-.9 5-2.5 6.4M11.9 8.2c.7 1.9 1.9 3.2 3.7 4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 18 18"><path d="M10.5 15.4H5a2 2 0 0 1-2-2V4.6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6.2l-4.5 4.6ZM10.4 15v-2.3a2 2 0 0 1 2-2H15M6 6.4h6M6 9.4h3"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 18 18"><path d="M2.6 6.2V4.6a2 2 0 0 1 2-2h1.6M11.8 2.6h1.6a2 2 0 0 1 2 2v1.6M15.4 11.8v1.6a2 2 0 0 1-2 2h-1.6M6.2 15.4H4.6a2 2 0 0 1-2-2v-1.6"/><circle cx="9" cy="9" r="2.4"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 18 18"><path d="M1.9 7.3a10.3 10.3 0 0 1 14.2 0M4.7 10.3a6.3 6.3 0 0 1 8.6 0"/><circle class="solid" cx="9" cy="13.6" r="1.35"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 18"><rect x="1.8" y="4.6" width="18" height="8.8" rx="2.8"/><path d="M22 7.8v2.4"/><rect class="solid" x="4" y="6.8" width="11.5" height="4.4" rx="1.1"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 18 18"><rect x="2.2" y="3" width="13.6" height="5" rx="2.5"/><rect x="2.2" y="10" width="13.6" height="5" rx="2.5"/><circle class="solid" cx="13" cy="5.5" r="1.3"/><circle class="solid" cx="5" cy="12.5" r="1.3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 18 18"><circle cx="7.8" cy="7.8" r="5"/><path d="m11.6 11.6 4 4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.1"/><path d="M9 1.6v1.5M9 14.9v1.5M1.6 9h1.5M14.9 9h1.5M3.8 3.8l1 1M13.2 13.2l1 1M14.2 3.8l-1 1M4.8 13.2l-1 1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 18 18"><path d="M15 11.2A6.6 6.6 0 0 1 6.8 3a6.6 6.6 0 1 0 8.2 8.2Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 18 18"><rect x="6.2" y="6.2" width="9" height="9" rx="2.2"/><path d="M11.8 3.6a2 2 0 0 0-1.8-1.1H4.7a2.2 2.2 0 0 0-2.2 2.2V10a2 2 0 0 0 1.1 1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 18 18"><path d="m3.6 9.6 3.6 3.6 7.2-8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 18 18"><path d="M9 2.4v8.8M5.4 7.8 9 11.4l3.6-3.6M3 15.2h12"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 18 18"><path d="M9 1.8l1.9 1.4 2.3-.1.7 2.2 1.9 1.4-.8 2.3.8 2.2-1.9 1.4-.7 2.2-2.3-.1L9 16.2l-1.9-1.5-2.3.1-.7-2.2-1.9-1.4.8-2.2-.8-2.3 1.9-1.4.7-2.2 2.3.1Z"/><path d="m6.4 9.2 1.8 1.8 3.4-3.8"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 18 18"><path d="M1.8 9S4.4 4.2 9 4.2 16.2 9 16.2 9 13.6 13.8 9 13.8 1.8 9 1.8 9Z"/><circle cx="9" cy="9" r="2.1"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 18 18"><path d="M4.4 5.9A12 12 0 0 0 1.8 9S4.4 13.8 9 13.8a6.8 6.8 0 0 0 2.9-.65M7.3 4.4A7 7 0 0 1 9 4.2C13.6 4.2 16.2 9 16.2 9a12.5 12.5 0 0 1-1.9 2.5M2.8 2.8l12.4 12.4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 18 18"><path d="M3 6.4h7.6a4.2 4.2 0 0 1 0 8.4H6.4M6.2 3 2.8 6.4l3.4 3.4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8"/><path d="M7.2 6.8v4.4M10.8 6.8v4.4"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 18 18"><rect x="2.4" y="3" width="13.2" height="4.4" rx="1.6"/><rect x="2.4" y="10.6" width="5.4" height="4.4" rx="1.6"/><rect x="10.2" y="10.6" width="5.4" height="4.4" rx="1.6"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 18 18"><path d="M9 1.9 3.2 4v4.6c0 3.6 2.4 6.2 5.8 7.5 3.4-1.3 5.8-3.9 5.8-7.5V4Z"/><path d="m6.6 8.8 1.8 1.8 3.2-3.4"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.4"/></symbol>
+    <symbol id="i-dot-on" viewBox="0 0 18 18"><circle class="solid" cx="9" cy="9" r="7"/><path class="knock" d="m5.9 9.2 2.2 2.2 4.1-4.6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 18 18"><circle cx="6.2" cy="11.8" r="3.6"/><path d="m8.8 9.2 6-6M12 6l2.2 2.2M14.2 3.8l1.4 1.4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 18 18"><rect x="2.2" y="4" width="13.6" height="10" rx="2.2"/><path d="m3 5.4 6 4.8 6-4.8"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 18 18"><path class="solid" d="M9 15.2S2.4 11.4 2.4 6.9A3.5 3.5 0 0 1 9 5.2a3.5 3.5 0 0 1 6.6 1.7C15.6 11.4 9 15.2 9 15.2Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 18 18"><path d="M3 6.2h12M3 11.8h12"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main" data-i18n="skip">本文へ移動</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="KumoBar">
+      <svg class="g"><use href="#i-kumo"/></svg><span>KumoBar</span>
+    </a>
+    <nav class="menus-nav" id="site-menu" popover data-i18n-attr="aria-label:navLabel" aria-label="ページ内メニュー">
+      <a href="#demo" data-i18n="navDemo">デモ</a>
+      <a href="#search" data-i18n="navSearch">検索</a>
+      <a href="#privacy" data-i18n="navPrivacy">プライバシー</a>
+      <a href="#native" data-i18n="navNative">しくみ</a>
+      <a href="#safety" data-i18n="navSafety">安全</a>
+      <a href="#pricing" data-i18n="navPricing">価格</a>
+      <a href="#faq" data-i18n="navFaq">質問</a>
+    </nav>
+    <div class="topbar-tools">
+      <div class="lang" role="group" data-i18n-attr="aria-label:langLabel" aria-label="表示言語">
+        <button type="button" data-lang="ja" aria-pressed="true" lang="ja" aria-label="日本語">JA</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+      </div>
+      <button type="button" class="tool" id="theme" data-i18n-attr="aria-label:themeToLight;title:themeToLight" aria-label="ライトモードに切り替え" title="ライトモードに切り替え">
+        <svg class="g to-light"><use href="#i-sun"/></svg><svg class="g to-dark"><use href="#i-moon"/></svg>
+      </button>
+      <a class="top-cta" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest" data-i18n="ctaShort">ダウンロード</a>
+      <button type="button" class="tool menu-toggle" popovertarget="site-menu" data-i18n-attr="aria-label:navOpen" aria-label="メニューを開く">
+        <svg class="g"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-title">
+      <picture>
+        <source srcset="assets/app-icon-256.webp" type="image/webp">
+        <img class="hero-icon" src="assets/app-icon.png" width="128" height="128" alt="" fetchpriority="high">
+      </picture>
+      <h1><span data-i18n="heroA">メニューバーを、</span><span data-i18n="heroB">すっきりと。</span></h1>
+    </div>
+    <div class="hero-copy">
+      <p class="lede" data-i18n="lede">使わないアイコンを隠して、必要なときだけ呼び出す。KumoBar は、macOS 27 のためにつくったメニューバー管理アプリです。</p>
+      <div class="get">
+        <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest">
+          <svg class="g"><use href="#i-download"/></svg><span data-i18n="cta">KumoBar をダウンロード</span>
+        </a>
+        <p class="release" data-release data-i18n="releaseFallback">最新版を GitHub で配布中</p>
+      </div>
+      <div class="brew">
+        <code id="brew" tabindex="0" role="group" aria-label="Homebrew">brew tap TSUQREA/kumobar-releases https://github.com/TSUQREA/kumobar-releases &amp;&amp; brew install --cask kumobar</code>
+        <button type="button" class="copy" data-copy="#brew"><svg class="g"><use href="#i-copy"/></svg><span data-i18n="copy">コピー</span></button>
+      </div>
+      <ul class="marks">
+        <li><svg class="g"><use href="#i-seal"/></svg><span data-i18n="markNotarized">Apple 公証済み（TENPIA INC.）</span></li>
+        <li data-i18n="markOs">macOS 27.0 以降</li>
+        <li data-i18n="markChip">Apple シリコン</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="desktop" id="demo" aria-labelledby="demo-title">
+  <div class="screen" id="screen" data-glass="regular" data-tint="none" data-overlay="off" data-preview="icons">
+    <div class="wallpaper" aria-hidden="true"></div>
+    <div class="bezel" aria-hidden="true"></div>
+
+    <div class="overlay" aria-hidden="true"><i class="ov-bar"></i><i class="ov-left"></i><i class="ov-right"></i></div>
+    <div class="menubar">
+      <div class="menus" aria-hidden="true">
+        <b data-i18n="mbApp">書類</b><span data-i18n="mbFile">ファイル</span><span data-i18n="mbEdit">編集</span><span data-i18n="mbView">表示</span><span data-i18n="mbWindow">ウインドウ</span><span data-i18n="mbHelp">ヘルプ</span>
+      </div>
+      <div class="notch" aria-hidden="true"></div>
+      <div class="status">
+        <div class="status-items" id="status-items" role="group" data-i18n-attr="aria-label:statusLabel" aria-label="メニューバーの項目（見本）"></div>
+        <button type="button" class="cloud" id="cloud" aria-expanded="false" aria-controls="kumobar" data-i18n-attr="aria-label:cloudLabel;title:cloudLabel" aria-label="Kumo Bar を開閉" title="Kumo Bar を開閉"><svg class="g"><use href="#i-kumo"/></svg></button>
+        <span class="sys" aria-hidden="true"><svg class="g"><use href="#i-wifi"/></svg></span>
+        <span class="sys" aria-hidden="true"><svg class="g wide"><use href="#i-battery"/></svg></span>
+        <span class="sys sys-cc" aria-hidden="true"><svg class="g"><use href="#i-controls"/></svg></span>
+        <time class="clock" id="clock" aria-hidden="true">9:41</time>
+      </div>
+    </div>
+
+    <div class="kumobar glass" id="kumobar" role="group" data-i18n-attr="aria-label:kumoLabel" aria-label="Kumo Bar（見本）"></div>
+    <div class="item-menu glass" id="item-menu" role="status" hidden><b></b><p></p></div>
+
+    <div class="inspector glass" id="inspector">
+      <h2 id="demo-title" data-i18n="demoTitle">さわって、試す。</h2>
+      <p class="sub" data-i18n="demoSub">下の設定を変えると、上のメニューバーと Kumo Bar が変わります。雲のアイコンも押せます。</p>
+
+      <fieldset>
+        <legend data-i18n="optTidy">アイコン</legend>
+        <div class="seg">
+          <label><input type="radio" name="tidy" value="off" checked><span data-i18n="optTidyOff">隠す前</span></label>
+          <label><input type="radio" name="tidy" value="on"><span data-i18n="optTidyOn">隠した後</span></label>
+        </div>
+        <p class="note" id="note-tidy"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="optGlass">ガラス</legend>
+        <div class="seg">
+          <label><input type="radio" name="glass" value="regular" checked><span>Regular</span></label>
+          <label><input type="radio" name="glass" value="clear"><span>Clear</span></label>
+        </div>
+        <p class="note" id="note-glass"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span data-i18n="optTint">色</span> <output id="tint-name"></output></legend>
+        <div class="swatches">
+          <label title="None"><input type="radio" name="tint" value="none" checked><i class="sw sw-none"></i><span class="vh" data-i18n="tint_none">なし</span></label>
+          <label title="Mist"><input type="radio" name="tint" value="mist"><i class="sw sw-mist"></i><span class="vh" data-i18n="tint_mist">霧</span></label>
+          <label title="Sky"><input type="radio" name="tint" value="sky"><i class="sw sw-sky"></i><span class="vh" data-i18n="tint_sky">空</span></label>
+          <label title="Dawn"><input type="radio" name="tint" value="dawn"><i class="sw sw-dawn"></i><span class="vh" data-i18n="tint_dawn">朝焼け</span></label>
+          <label title="Moss"><input type="radio" name="tint" value="moss"><i class="sw sw-moss"></i><span class="vh" data-i18n="tint_moss">苔</span></label>
+          <label title="Dusk"><input type="radio" name="tint" value="dusk"><i class="sw sw-dusk"></i><span class="vh" data-i18n="tint_dusk">夕暮れ</span></label>
+          <label title="Ink"><input type="radio" name="tint" value="ink"><i class="sw sw-ink"></i><span class="vh" data-i18n="tint_ink">墨</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="optOverlay">メインメニューバーの装飾</legend>
+        <div class="seg">
+          <label><input type="radio" name="overlay" value="off" checked><span data-i18n="optOverlayOff">オフ</span></label>
+          <label><input type="radio" name="overlay" value="full"><span data-i18n="optOverlayFull">全体</span></label>
+          <label><input type="radio" name="overlay" value="split"><span data-i18n="optOverlaySplit">ノッチで分割</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="optPreview">Kumo Bar の表示</legend>
+        <div class="seg">
+          <label><input type="radio" name="preview" value="icons" checked><span data-i18n="optPreviewIcons">アプリのアイコン</span></label>
+          <label><input type="radio" name="preview" value="live"><span data-i18n="optPreviewLive">ライブプレビュー</span></label>
+        </div>
+        <p class="note privacy-note"><svg class="g"><use href="#i-hand"/></svg><span id="note-preview" aria-live="polite"></span></p>
+      </fieldset>
+      <p class="fine" data-i18n="demoFine">ブラウザ上の再現です。並んでいるアプリは架空のものです。</p>
+      <noscript><p class="fine">この見本を動かすには JavaScript が必要です。</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section class="search" id="search" aria-labelledby="search-title">
+  <div class="search-grid">
+    <div class="search-copy">
+      <h2 id="search-title" data-i18n="searchTitle">名前を打てば、開く。</h2>
+      <p data-i18n="searchBody">Command Bar は、隠した項目もプリセットも操作も、まとめて検索します。ひらがな、ローマ字、英語のどれで打っても、途中の文字を省いても見つかります。</p>
+      <p class="try" id="try-label" data-i18n="tryLabel">ためしに打ってみてください。</p>
+      <div class="chips" role="group" aria-labelledby="try-label">
+        <button type="button" data-query="ばってり">ばってり</button>
+        <button type="button" data-query="標準">標準</button>
+        <button type="button" data-query="wifi">wifi</button>
+        <button type="button" data-query="focus">focus</button>
+        <button type="button" data-query="tenki">tenki</button>
+      </div>
+      <dl class="keys">
+        <div><dt><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></dt><dd data-i18n="keyOpen">Command Bar を開く（おすすめの割り当て）</dd></div>
+        <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-i18n="keyMove">候補を選ぶ</dd></div>
+        <div><dt><kbd>↩</kbd></dt><dd data-i18n="keyRun">開く・実行する</dd></div>
+      </dl>
+    </div>
+    <div class="search-stage">
+      <div class="stage-sky" aria-hidden="true"></div>
+      <div class="cmd glass" id="cmd" role="group" data-i18n-attr="aria-label:cmdLabel" aria-label="Command Bar（見本）">
+        <div class="cmd-field">
+          <svg class="g"><use href="#i-search"/></svg>
+          <input id="cmd-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-attr="placeholder:cmdPlaceholder;aria-label:cmdPlaceholder" placeholder="項目、プリセット、コマンドを検索" aria-label="項目、プリセット、コマンドを検索">
+          <button type="button" id="cmd-filter">すべて</button>
+        </div>
+        <div class="cmd-presets" id="cmd-presets" role="group" data-i18n-attr="aria-label:groupPresets" aria-label="プリセット"></div>
+        <div class="cmd-list" id="cmd-list" role="listbox" tabindex="-1" data-i18n-attr="aria-label:cmdResults" aria-label="検索結果"></div>
+        <div class="cmd-foot"><span><b>↩</b> <span id="cmd-action"></span></span><output id="cmd-status"></output><span class="esc"><b>esc</b> <span data-i18n="keyClear">消去</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="privacy-head">
+      <h2 id="privacy-title" class="display" data-i18n="privacyTitle">画面収録は、不要です。</h2>
+      <p data-i18n="privacyBody">KumoBar は、画面を録らずにアイコンを並べます。使用状況の収集も、アカウント登録もありません。設定はすべて、あなたの Mac の中に残ります。</p>
+    </div>
+    <div class="ledger card">
+      <table>
+        <caption data-i18n="ledgerCaption">KumoBar が求めるアクセスのすべて</caption>
+        <thead><tr><th scope="col" data-i18n="ledgerCol1">アクセス</th><th scope="col" data-i18n="ledgerCol2">必要？</th><th scope="col" data-i18n="ledgerCol3">使いみち</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="l1a">画面収録</th><td><span class="tag no" data-i18n="tagNo">不要</span></td><td data-i18n="l1c">初期設定はオフ。メニューバーの実際の見た目を Kumo Bar に映したいときだけ、自分でオンにできます。画像はメモリの中だけで扱います。</td></tr>
+          <tr><th scope="row" data-i18n="l2a">フルディスクアクセス</th><td><span class="tag no" data-i18n="tagNo">不要</span></td><td data-i18n="l2c">使いません。</td></tr>
+          <tr><th scope="row" data-i18n="l3a">入力監視</th><td><span class="tag no" data-i18n="tagNo">不要</span></td><td data-i18n="l3c">使いません。入力した内容は記録しません。</td></tr>
+          <tr><th scope="row" data-i18n="l4a">他のアプリの操作</th><td><span class="tag maybe" data-i18n="tagMaybe">任意</span></td><td data-i18n="l4c">選んだ項目を、あなたの代わりに 1 回押すため。許可しなくても、項目を一時的に表示して使えます。</td></tr>
+          <tr><th scope="row" data-i18n="l5a">ネットワーク</th><td><span class="tag maybe" data-i18n="tagMaybe">任意</span></td><td data-i18n="l5c">新しい版があるかを確認するときだけ。自動確認の初期設定はオフです。</td></tr>
+          <tr><th scope="row" data-i18n="l6a">コントロールセンターの設定ファイル</th><td><span class="tag yes" data-i18n="tagYes">必須</span></td><td data-i18n="l6c">アイコンの表示と非表示を切り替えるため。最初に許可するのは、このファイル 1 つだけです。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="native" id="native" aria-labelledby="native-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="native-title" data-i18n="nativeTitle">macOS 27 の流儀で、つくりました。</h2>
+      <p data-i18n="nativeBody">プライベートフレームワークは使わず、macOS 27 に備わったしくみの上で動きます。</p>
+    </div>
+    <div class="bento">
+      <article class="card c-glass">
+        <div class="corner" aria-hidden="true">
+          <div class="corner-outer glass"><div class="corner-tile"></div>
+            <svg viewBox="0 0 300 300" width="300" height="300">
+              <g class="guide"><path d="M112 112 32.8 32.8M112 112H48M0 190H48"/><path d="M0 183v14M48 183v14"/><circle cx="112" cy="112" r="3"/></g>
+              <g class="label"><text x="82" y="62">14 pt</text><text x="63" y="134">8 pt</text><text x="58" y="195">6 pt</text></g>
+            </svg>
+          </div>
+        </div>
+        <div class="c-text">
+          <code>NSGlassEffectView</code>
+          <h3 data-i18n="n1t">本物の Liquid Glass</h3>
+          <p data-i18n="n1b">Kumo Bar のガラスは、macOS が描く本物の素材です。外側の角丸から余白を引いた値がタイルの角丸になり、2 つの角はいつも同じ中心を持ちます。</p>
+        </div>
+      </article>
+      <article class="card c-agent">
+        <ul class="switches" aria-hidden="true">
+          <li><i class="app-ic" style="--a:#ffb35c;--b:#e8622c"><svg class="g"><use href="#i-timer"/></svg></i><span data-i18n="app_timer">タイマー</span><b class="sw-toggle on"></b></li>
+          <li><i class="app-ic" style="--a:#7fd1ff;--b:#2f7fd8"><svg class="g"><use href="#i-weather"/></svg></i><span data-i18n="app_weather">天気</span><b class="sw-toggle"></b></li>
+          <li><i class="app-ic" style="--a:#b79cff;--b:#6a4bd0"><svg class="g"><use href="#i-clip"/></svg></i><span data-i18n="app_clips">クリップ</span><b class="sw-toggle"></b></li>
+          <li><i class="app-ic" style="--a:#8fe3b0;--b:#1f9a63"><svg class="g"><use href="#i-load"/></svg></i><span data-i18n="app_load">システム負荷</span><b class="sw-toggle"></b></li>
+          <li><i class="app-ic" style="--a:#ffe07a;--b:#d99a14"><svg class="g"><use href="#i-note"/></svg></i><span data-i18n="app_note">すぐメモ</span><b class="sw-toggle on"></b></li>
+        </ul>
+        <div class="c-text">
+          <code>MenuBarAgent</code>
+          <h3 data-i18n="n2t">隠すのは、macOS 自身のスイッチ</h3>
+          <p data-i18n="n2b">システム設定の「メニューバーに追加することを許可」と同じスイッチを、アプリごとに切り替えます。</p>
+        </div>
+      </article>
+      <article class="card c-state">
+        <ul class="states">
+          <li><svg class="g"><use href="#i-kumo"/></svg><span data-i18n="st1">通常</span></li>
+          <li><svg class="g"><use href="#i-kumo-open"/></svg><span data-i18n="st2">表示中</span></li>
+          <li><svg class="g"><use href="#i-kumo-paused"/></svg><span data-i18n="st3">一時停止</span></li>
+          <li><svg class="g"><use href="#i-kumo-attention"/></svg><span data-i18n="st4">要確認</span></li>
+        </ul>
+        <div class="c-text">
+          <code>NSStatusItemExpanded&shy;InterfaceDelegate</code>
+          <h3 data-i18n="n3t">雲のかたちで、状態がわかる</h3>
+          <p data-i18n="n3b">開閉の状態を macOS と共有し、ほかのメニューバー項目と同じように動きます。</p>
+        </div>
+      </article>
+      <article class="card c-focus">
+        <div class="focus-row" aria-hidden="true"><span><svg class="g"><use href="#i-moon"/></svg><em data-i18n="fx1">仕事</em></span><i></i><span><svg class="g"><use href="#i-layout"/></svg><em data-i18n="fx2">集中</em></span></div>
+        <div class="c-text">
+          <code>SetFocusFilterIntent</code>
+          <h3 data-i18n="n4t">集中モードで、並びも変わる</h3>
+          <p data-i18n="n4b">集中モードごとにプリセットを選べます。終わると元の並びに戻ります。バッテリー残量、Wi-Fi、VPN、アプリ、時間帯もきっかけにできます。</p>
+        </div>
+      </article>
+      <article class="card c-intents">
+        <ul class="actions">
+          <li data-i18n="in1">Kumo Bar を開閉</li><li data-i18n="in2">Command Bar を開閉</li><li data-i18n="in3">プリセットを適用</li><li data-i18n="in4">すべて元に戻して一時停止</li><li data-i18n="in5">自動化を再開</li>
+        </ul>
+        <div class="c-text">
+          <code>App Intents</code>
+          <h3 data-i18n="n5t">ショートカットから動かす</h3>
+          <p data-i18n="n5b">5 つのアクションを、ショートカット App で組み合わせられます。</p>
+        </div>
+      </article>
+      <article class="card c-links">
+        <div class="c-text">
+          <code>kumobar://</code>
+          <h3 data-i18n="n6t">URL でも操作できる</h3>
+          <p data-i18n="n6b">ランチャーやスクリプトから、そのまま呼び出せます。</p>
+        </div>
+        <ul class="links">
+          <li><code id="u1">kumobar://toggle-bar</code><span data-i18n="u1">Kumo Bar を開閉</span><button type="button" class="copy mini" data-copy="#u1" data-i18n-attr="aria-label:copyLink1" aria-label="kumobar://toggle-bar をコピー"><svg class="g"><use href="#i-copy"/></svg></button></li>
+          <li><code id="u2">kumobar://command-bar</code><span data-i18n="u2">Command Bar を開閉</span><button type="button" class="copy mini" data-copy="#u2" data-i18n-attr="aria-label:copyLink2" aria-label="kumobar://command-bar をコピー"><svg class="g"><use href="#i-copy"/></svg></button></li>
+          <li><code id="u3">kumobar://preset/Focus</code><span data-i18n="u3">プリセットを適用</span><button type="button" class="copy mini" data-copy="#u3" data-i18n-attr="aria-label:copyLink3" aria-label="kumobar://preset/Focus をコピー"><svg class="g"><use href="#i-copy"/></svg></button></li>
+          <li><code id="u4">kumobar://restore-all</code><span data-i18n="u4">すべて元に戻して一時停止</span><button type="button" class="copy mini" data-copy="#u4" data-i18n-attr="aria-label:copyLink4" aria-label="kumobar://restore-all をコピー"><svg class="g"><use href="#i-copy"/></svg></button></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="safety" id="safety" aria-labelledby="safety-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="safety-title" data-i18n="safetyTitle">アイコンを、失わない設計。</h2>
+      <p data-i18n="safetyBody">隠す前に、必ず記録する。この順番を守るので、途中でアプリが落ちても、次に開いたときに元へ戻せます。</p>
+    </div>
+    <ol class="steps">
+      <li><h3 data-i18n="s1t">先に記録する</h3><p data-i18n="s1b">どのアプリを隠すのか、もとはどうだったのかを、復元ジャーナルに書き込みます。</p></li>
+      <li><h3 data-i18n="s2t">それから隠す</h3><p data-i18n="s2b">記録が済んでから、macOS のスイッチを切り替えます。</p></li>
+      <li><h3 data-i18n="s3t">記録をもとに戻す</h3><p data-i18n="s3b">終了するときも、強制終了のあとに開いたときも、KumoBar が隠した分だけを戻します。自分でオフにしていたアプリには触れません。</p></li>
+    </ol>
+    <div class="safety-grid">
+      <div class="recover">
+        <h3 data-i18n="rTitle">戻す方法は、3 つあります</h3>
+        <ol>
+          <li><b data-i18n="r1t">「すべて元に戻して一時停止」を押す</b><p data-i18n="r1b">1 クリックで全部戻ります。レイアウトは残るので、すぐに再開できます。</p></li>
+          <li><b data-i18n="r2t">⌥ を押しながら KumoBar を開く</b><p data-i18n="r2b">レイアウトを適用せずに起動し、すべて元に戻します。</p></li>
+          <li><b data-i18n="r3t">システム設定でオンにする</b><p data-i18n="r3b">KumoBar が開けなくても、「メニューバー › メニューバーに追加することを許可」から直接戻せます。</p></li>
+        </ol>
+      </div>
+      <div class="export card">
+        <div class="export-text">
+          <h3 data-i18n="jTitle">設定は、1 つの JSON に</h3>
+          <p data-i18n="jBody">プリセット、トリガー、外観、ショートカットを書き出して、別の Mac に読み込めます。権限情報や端末固有のパスは含みません。</p>
+        </div>
+<pre tabindex="0" aria-label="JSON"><code><span>{</span>
+  <i>"formatVersion"</i>: 1,
+  <i>"appVersion"</i>: "0.2.0",
+  <i>"exportedAtEpochSeconds"</i>: 1798761600,
+  <i>"configuration"</i>: {
+    <i>"presets"</i>: [ … ],
+    <i>"triggers"</i>: [ … ],
+    <i>"menuBarStyle"</i>: { … }
+  }
+<span>}</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="pricing-title" data-i18n="priceTitle">14&nbsp;日間試して、買い切り。</h2>
+      <p data-i18n="priceBody">全機能を無料で試して、気に入ったら 1 回だけお支払い。月額料金はありません。</p>
+    </div>
+    <div class="trial card">
+      <div class="trial-text">
+        <h3 data-i18n="trialTitle">まずは 14&nbsp;日間、全機能を無料で</h3>
+        <p data-i18n="trialBody">クレジットカードもアカウントも要りません。期間が終わっても、自動で課金されることはありません。</p>
+        <p class="preview-note" data-i18n="trialPreview">いま配布中の v0.2 はプレビュー版です。期間の制限もライセンスキーもなく、無料で使えます。</p>
+      </div>
+      <div class="trial-get">
+        <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest"><svg class="g"><use href="#i-download"/></svg><span data-i18n="trialCta">無料でダウンロード</span></a>
+        <p class="release" data-release data-i18n="releaseFallback">最新版を GitHub で配布中</p>
+      </div>
+    </div>
+    <!-- Shows the regular price. app.js adds the launch offer (CHECKOUT.launchOfferEnabled), so there is one switch for it. -->
+    <div class="plans">
+      <article class="plan card featured" data-plan="personal">
+        <div class="plan-head"><h3>Personal</h3><b class="badge launch" data-launch hidden data-i18n="badgeLaunch">初月限定 Launch 特価</b></div>
+        <p class="model" data-i18n="p1m">v1.x をずっと使える買い切り</p>
+        <p class="price"><strong data-price="personal">¥2,700</strong><span data-price-alt="personal">$18</span></p>
+        <p class="was" data-launch hidden><span><span data-i18n="wasLabel">通常</span> <s data-price-regular></s></span> <span data-i18n="wasNote">発売から 1 か月間の特別価格です</span></p>
+        <ul>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p1a">すべての機能</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p1b">v1.x のすべてのアップデート</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p1c">個人で所有する Mac 3&nbsp;台まで</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p1d">v2 が出ても、v1.x はそのまま使えます</span></li>
+        </ul>
+        <button type="button" class="btn primary" data-buy="personal" data-i18n="p1cta">Personal を購入</button>
+        <p class="buy-note" data-buy-note="personal"></p>
+      </article>
+      <article class="plan card" data-plan="lifetime">
+        <div class="plan-head"><h3>Lifetime</h3><b class="badge"><svg class="g"><use href="#i-heart"/></svg><span data-i18n="badgeLifetime">応援プラン</span></b></div>
+        <p class="model" data-i18n="p2m">長く使う方におすすめ</p>
+        <p class="price"><strong data-price="lifetime">¥7,400</strong><span data-price-alt="lifetime">$49</span></p>
+        <ul>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p2a">すべての機能</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p2b">v2 以降のメジャー版も、ずっと無料</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p2c">個人で所有する Mac 5&nbsp;台まで</span></li>
+          <li><svg class="g"><use href="#i-check"/></svg><span data-i18n="p2d">KumoBar の開発を応援できます</span></li>
+        </ul>
+        <button type="button" class="btn" data-buy="lifetime" data-i18n="p2cta">Lifetime を購入</button>
+        <p class="buy-note" data-buy-note="lifetime"></p>
+      </article>
+    </div>
+    <noscript><p class="terms">購入手続きには JavaScript が必要です。</p></noscript>
+    <p class="terms" data-i18n="priceTerms">どちらも 1 回だけのお支払いです。税を含む合計額は、Paddle の購入画面でお支払いの前に確認できます。</p>
+
+    <div class="deliver">
+      <h3 class="deliver-title" data-i18n="dTitle">買ったら、貼るだけ。</h3>
+      <ol class="card">
+        <li>
+          <div class="d-art" aria-hidden="true"><span class="pay"><i data-i18n="dCard">カード</i><i>Apple Pay</i><i>PayPal</i></span></div>
+          <h4 data-i18n="d1t">Paddle で支払う</h4>
+          <p data-i18n="d1b">決済と税の処理は、世界中のソフトウェア販売を代行する Paddle が受け持ちます。</p>
+        </li>
+        <li>
+          <div class="d-art" aria-hidden="true"><span class="key"><svg class="g"><use href="#i-key"/></svg><code>KUMOBAR-1.••••••</code></span><span class="key mail"><svg class="g"><use href="#i-mail"/></svg><code>KUMOBAR-1.••••••</code></span></div>
+          <h4 data-i18n="d2t">キーを受け取る</h4>
+          <p data-i18n="d2b">支払いが済むと、「KUMOBAR-1.」で始まるキーを完了画面とメールですぐにお届けします。</p>
+        </li>
+        <li>
+          <div class="d-art" aria-hidden="true"><span class="app-key"><code>KUMOBAR-1.••••••</code><b><svg class="g"><use href="#i-check"/></svg><span data-i18n="dVerified">オフライン認証済み</span></b></span></div>
+          <h4 data-i18n="d3t">KumoBar に貼る</h4>
+          <p data-i18n="d3b">設定の「ライセンス」に貼り付ければ完了。キーの確認は Mac の中だけで済み、サーバーには問い合わせません。</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <h2 id="faq-title" data-i18n="faqTitle">よくある質問</h2>
+      <h3 data-i18n="reqTitle">動作環境</h3>
+      <dl class="req">
+        <div><dt>OS</dt><dd data-i18n="req1">macOS 27.0 以降</dd></div>
+        <div><dt>Mac</dt><dd data-i18n="req2">Apple シリコン搭載モデル</dd></div>
+        <div><dt data-i18n="req3k">入手方法</dt><dd data-i18n="req3">DMG または Homebrew</dd></div>
+        <div><dt data-i18n="req4k">画面の言語</dt><dd data-i18n="req4">日本語</dd></div>
+      </dl>
+    </div>
+    <div class="qa">
+      <h3 data-i18n="qaApp">アプリについて</h3>
+      <details open><summary data-i18n="q1">Mac App Store で配布しないのはなぜですか？</summary><p data-i18n="a1">Mac App Store のアプリには App Sandbox が必須です。KumoBar はアイコンを隠すために、コントロールセンターの設定ファイルを読み書きし、ほかのアプリの項目を押します。どちらもサンドボックスの外の操作なので、いまのしくみのままでは審査の条件を満たせません。そのため、Developer ID で署名し、Apple の公証を受けた DMG を直接配布しています。</p></details>
+      <details><summary data-i18n="q2">アップデートはどう届きますか？</summary><p data-i18n="a2">更新情報は、Sparkle 形式の署名付きフィードで公開しています。設定で自動確認をオンにすると、1 日に 1 回調べて、新しい版があればお知らせします。v0.2 は勝手にインストールしません。お知らせからダウンロードページを開いて、アプリを入れ替えてください。Homebrew で入れた場合は、brew upgrade --cask kumobar でも更新できます。</p></details>
+      <details><summary data-i18n="q3">隠した項目は、いつでも戻せますか？</summary><p data-i18n="a3">はい。「すべて元に戻して一時停止」で、KumoBar が隠したアプリがすべて戻ります。KumoBar が開けないときは、⌥ を押しながら起動するか、システム設定から直接オンにできます。アンインストールする前にも、先に元へ戻してください。</p></details>
+      <details><summary data-i18n="q4">どの項目を隠せますか？</summary><p data-i18n="a4">ほかのアプリがメニューバーに置いた項目です。アプリごとに切り替わるので、複数の項目を持つアプリは一緒に隠れます。時計やコントロールセンターなど、macOS 標準の項目は隠しません。</p></details>
+      <details><summary data-i18n="q5">ほかのメニューバー管理アプリと一緒に使えますか？</summary><p data-i18n="a5">同時には使えません。同じスイッチの取り合いを防ぐため、Bartender や Ice などの管理アプリが動いている間、KumoBar は項目を隠しません。先にそちらを終了してください。</p></details>
+      <details><summary data-i18n="q6">英語の画面はありますか？</summary><p data-i18n="a6">v0.2 の画面は日本語だけです。Command Bar の検索は、日本語、ローマ字、英語に対応しています。</p></details>
+      <h3 data-i18n="qaBuy">購入とライセンス</h3>
+      <details><summary data-i18n="q7">無料で試せますか？</summary><p data-i18n="a7">はい。正式版は、はじめて開いた日から 14 日間、すべての機能を無料で使えます。クレジットカードもアカウント登録も要りません。14 日を過ぎても自動で課金されることはなく、隠したアイコンはいつでも元に戻せます。いま配布中の v0.2 はプレビュー版なので、期間の制限もありません。</p></details>
+      <details><summary data-i18n="q8">Personal と Lifetime は何が違いますか？</summary><p data-i18n="a8">使える機能は同じです。Personal には v1.x のすべてのアップデートが、Lifetime には v2 以降のメジャー版も含まれます。どちらも 1 回だけの買い切りで、月額料金はありません。v2 が出たあとも、Personal で v1.x を使い続けられます。</p></details>
+      <details><summary data-i18n="q9">何台の Mac で使えますか？</summary><p data-i18n="a9">購入した方が個人で所有する Mac に、Personal は 3 台、Lifetime は 5 台まで入れられます。それぞれの Mac に同じキーを貼り付けてください。Mac を買い替えるときは、古い Mac で解除してから、新しい Mac に貼り付けます。KumoBar が端末の情報を集めることはありません。</p></details>
+      <details><summary data-i18n="q10">支払い方法と領収書について教えてください。</summary><p data-i18n="a10">決済は、Paddle.com が販売者（Merchant of Record）として行います。クレジットカード、Apple Pay、PayPal などが使えます（国や端末によって変わります）。各国の消費税や VAT の計算と納付も Paddle が行い、領収書は Paddle からメールで届きます。</p></details>
+      <details><summary data-i18n="q11">ライセンスの認証に、インターネットは必要ですか？</summary><p data-i18n="a11">いいえ。キーには Ed25519 の電子署名が入っていて、KumoBar はそれを Mac の中だけで確かめます。認証サーバーはないので、最初の認証も、その後の起動もオフラインでできます。キーは Mac のキーチェーンに保存します。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="finale" aria-labelledby="finale-title">
+  <div class="finale-sky" aria-hidden="true"></div>
+  <div class="finale-in">
+    <picture><source srcset="assets/app-icon-256.webp" type="image/webp"><img src="assets/app-icon.png" width="128" height="128" alt="" loading="lazy"></picture>
+    <h2 id="finale-title" data-i18n="finaleTitle">メニューバーに、余白を。</h2>
+    <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest"><svg class="g"><use href="#i-download"/></svg><span data-i18n="cta">KumoBar をダウンロード</span></a>
+    <p class="release" data-release data-i18n="releaseFallback">最新版を GitHub で配布中</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav data-i18n-attr="aria-label:footLabel" aria-label="リンク">
+      <a href="https://github.com/TSUQREA/kumobar-releases/releases" data-i18n="f1">すべてのリリース</a>
+      <a href="https://github.com/TSUQREA/kumobar-releases/releases/latest/download/SHA256SUMS.txt" data-i18n="f2">チェックサム</a>
+      <a href="https://github.com/TSUQREA/kumobar-releases/releases/latest/download/appcast.xml" data-i18n="f3">更新フィード</a>
+      <a href="#privacy" data-i18n="f4">プライバシー</a>
+    </nav>
+    <p data-i18n="footSite">このサイトは Cookie もアクセス解析も使いません。最新版の番号を調べるために GitHub に問い合わせ、購入手続きに進んだときだけ、決済を行う Paddle に接続します。</p>
+    <p data-i18n="footLegal">© TENPIA INC. macOS、Mac、Liquid Glass は Apple Inc. の商標または技術名です。</p>
+  </div>
+</footer>
+
+<dialog class="sheet" id="soon" aria-labelledby="soon-title">
+  <h2 id="soon-title" data-i18n="soonTitle">オンライン販売は準備中です</h2>
+  <p id="soon-body"></p>
+  <div class="sheet-actions">
+    <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest"><svg class="g"><use href="#i-download"/></svg><span data-i18n="soonCta">無料版をダウンロード</span></a>
+    <button type="button" class="btn" data-close data-i18n="close">閉じる</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="purchase" aria-labelledby="purchase-title">
+  <h2 id="purchase-title" data-i18n="doneTitle">ご購入ありがとうございます</h2>
+  <p id="purchase-status" role="status"></p>
+  <div class="brew" id="purchase-key" hidden>
+    <code id="license-key" tabindex="0" role="group" data-i18n-attr="aria-label:doneKey" aria-label="ライセンスキー"></code>
+    <button type="button" class="copy" data-copy="#license-key"><svg class="g"><use href="#i-copy"/></svg><span data-i18n="copy">コピー</span></button>
+  </div>
+  <ol class="sheet-steps">
+    <li data-i18n="done1">「KUMOBAR-1.」で始まるキーを、すべてコピーします。</li>
+    <li data-i18n="done2">KumoBar の設定で「ライセンス」を開きます。</li>
+    <li data-i18n="done3">貼り付けて「ライセンスを有効化」を押します。</li>
+  </ol>
+  <div class="sheet-actions">
+    <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest"><svg class="g"><use href="#i-download"/></svg><span data-i18n="cta">KumoBar をダウンロード</span></a>
+    <button type="button" class="btn" data-close data-i18n="close">閉じる</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

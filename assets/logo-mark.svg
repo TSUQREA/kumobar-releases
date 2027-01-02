@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 824" role="img" aria-label="KumoBar">
+  <!-- Flat version of the app icon. Shapes and colors follow App/Tools/GenerateAppIcon.swift. Works on light and dark backgrounds. -->
+  <defs>
+    <linearGradient id="kumobar-mark-sky" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#111b38"/><stop offset=".3" stop-color="#1a2a53"/><stop offset=".62" stop-color="#283f70"/><stop offset=".88" stop-color="#3d5888"/><stop offset="1" stop-color="#56719f"/></linearGradient>
+    <linearGradient id="kumobar-mark-cloud" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#c3d0e6"/><stop offset=".25" stop-color="#dee7f4"/><stop offset=".5" stop-color="#f0f5fb"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  </defs>
+  <path fill="url(#kumobar-mark-sky)" d="M824 412L824 495.3C824 590 824 637.3 807.9 688.2C787.6 743.8 743.8 787.6 688.2 807.9C637.3 824 590 824 495.3 824L328.7 824C234 824 186.7 824 135.8 807.9C80.2 787.6 36.3 743.8 16.1 688.2C0 637.3 0 590 0 495.3L0 328.7C0 234 0 186.7 16.1 135.8C36.3 80.2 80.2 36.3 135.8 16.1C186.7 0 234 0 328.7 0L495.3 0C590 0 637.3 0 688.2 16.1C743.8 36.3 787.6 80.2 807.9 135.8C824 186.7 824 234 824 328.7Z"/>
+  <path fill="url(#kumobar-mark-cloud)" d="M212 612A126 126 0 0 1 161.11 370.73A64 64 0 0 0 197.4 327.5A186 186 0 0 1 544.34 288.77A64 64 0 0 0 599.25 324.1A144 144 0 0 1 594 612Z"/>
+  <path fill="#1b2c58" d="M232 472H592A48 48 0 0 1 592 568H232A48 48 0 0 1 232 472Z"/>
+  <g fill="#fff"><circle cx="250.24" cy="520" r="21" opacity="0.42"/><circle cx="358.08" cy="520" r="21" opacity="0.61"/><circle cx="465.92" cy="520" r="21" opacity="0.81"/><circle cx="573.76" cy="520" r="21"/></g>
+</svg>
