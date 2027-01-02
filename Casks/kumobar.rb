@@ -1,7 +1,7 @@
 # Updated with scripts/release/update-cask.sh using the final stapled DMG.
 cask "kumobar" do
-  version "0.2.0,5"
-  sha256 "289a5323ba7c609eeaff15ebbf76dd29ece94d70591caa75bca3368995106a19"
+  version "0.3.0,6"
+  sha256 "1f019be7941fb667e9508bb00449bbd8387ec01b3c13ae07fae7480e8f9e7d1c"
 
   url "https://github.com/TSUQREA/kumobar-releases/releases/download/v#{version.csv.first}/KumoBar-#{version.csv.first}-#{version.csv.second}.dmg"
   name "KumoBar"
