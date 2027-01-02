@@ -431,7 +431,7 @@
       <div class="trial-text">
         <h3 data-i18n="trialTitle">まずは 14&nbsp;日間、全機能を無料で</h3>
         <p data-i18n="trialBody">クレジットカードもアカウントも要りません。期間が終わっても、自動で課金されることはありません。</p>
-        <p class="preview-note" data-i18n="trialPreview">いま配布中の v0.2 はプレビュー版です。期間の制限もライセンスキーもなく、無料で使えます。</p>
+        <p class="preview-note" data-i18n="trialPreview">現在のプレビュー版は、ライセンスキーなしで期間の制限なく無料で使えます。</p>
       </div>
       <div class="trial-get">
         <a class="btn primary" data-download href="https://github.com/TSUQREA/kumobar-releases/releases/latest"><svg class="g"><use href="#i-download"/></svg><span data-i18n="trialCta">無料でダウンロード</span></a>
@@ -509,13 +509,13 @@
     <div class="qa">
       <h3 data-i18n="qaApp">アプリについて</h3>
       <details open><summary data-i18n="q1">Mac App Store で配布しないのはなぜですか？</summary><p data-i18n="a1">Mac App Store のアプリには App Sandbox が必須です。KumoBar はアイコンを隠すために、コントロールセンターの設定ファイルを読み書きし、ほかのアプリの項目を押します。どちらもサンドボックスの外の操作なので、いまのしくみのままでは審査の条件を満たせません。そのため、Developer ID で署名し、Apple の公証を受けた DMG を直接配布しています。</p></details>
-      <details><summary data-i18n="q2">アップデートはどう届きますか？</summary><p data-i18n="a2">更新情報は、Sparkle 形式の署名付きフィードで公開しています。設定で自動確認をオンにすると、1 日に 1 回調べて、新しい版があればお知らせします。v0.2 は勝手にインストールしません。お知らせからダウンロードページを開いて、アプリを入れ替えてください。Homebrew で入れた場合は、brew upgrade --cask kumobar でも更新できます。</p></details>
+      <details><summary data-i18n="q2">アップデートはどう届きますか？</summary><p data-i18n="a2">更新情報は、Sparkle 形式の署名付きフィードで公開しています。設定で自動確認をオンにすると、1 日に 1 回調べて、新しい版があればお知らせします。プレビュー版では自動インストールは行いません。お知らせからダウンロードページを開いて、アプリを入れ替えてください。Homebrew で入れた場合は、brew upgrade --cask kumobar でも更新できます。</p></details>
       <details><summary data-i18n="q3">隠した項目は、いつでも戻せますか？</summary><p data-i18n="a3">はい。「すべて元に戻して一時停止」で、KumoBar が隠したアプリがすべて戻ります。KumoBar が開けないときは、⌥ を押しながら起動するか、システム設定から直接オンにできます。アンインストールする前にも、先に元へ戻してください。</p></details>
       <details><summary data-i18n="q4">どの項目を隠せますか？</summary><p data-i18n="a4">ほかのアプリがメニューバーに置いた項目です。アプリごとに切り替わるので、複数の項目を持つアプリは一緒に隠れます。時計やコントロールセンターなど、macOS 標準の項目は隠しません。</p></details>
       <details><summary data-i18n="q5">ほかのメニューバー管理アプリと一緒に使えますか？</summary><p data-i18n="a5">同時には使えません。同じスイッチの取り合いを防ぐため、Bartender や Ice などの管理アプリが動いている間、KumoBar は項目を隠しません。先にそちらを終了してください。</p></details>
-      <details><summary data-i18n="q6">英語の画面はありますか？</summary><p data-i18n="a6">v0.2 の画面は日本語だけです。Command Bar の検索は、日本語、ローマ字、英語に対応しています。</p></details>
+      <details><summary data-i18n="q6">英語の画面はありますか？</summary><p data-i18n="a6">現在のプレビュー版の画面は日本語だけです。Command Bar の検索は、日本語、ローマ字、英語に対応しています。</p></details>
       <h3 data-i18n="qaBuy">購入とライセンス</h3>
-      <details><summary data-i18n="q7">無料で試せますか？</summary><p data-i18n="a7">はい。正式版は、はじめて開いた日から 14 日間、すべての機能を無料で使えます。クレジットカードもアカウント登録も要りません。14 日を過ぎても自動で課金されることはなく、隠したアイコンはいつでも元に戻せます。いま配布中の v0.2 はプレビュー版なので、期間の制限もありません。</p></details>
+      <details><summary data-i18n="q7">無料で試せますか？</summary><p data-i18n="a7">はい。正式版は、はじめて開いた日から 14 日間、すべての機能を無料で使えます。クレジットカードもアカウント登録も要りません。14 日を過ぎても自動で課金されることはなく、隠したアイコンはいつでも元に戻せます。現在のプレビュー版には期間の制限がありません。</p></details>
       <details><summary data-i18n="q8">Personal と Lifetime は何が違いますか？</summary><p data-i18n="a8">使える機能は同じです。Personal には v1.x のすべてのアップデートが、Lifetime には v2 以降のメジャー版も含まれます。どちらも 1 回だけの買い切りで、月額料金はありません。v2 が出たあとも、Personal で v1.x を使い続けられます。</p></details>
       <details><summary data-i18n="q9">何台の Mac で使えますか？</summary><p data-i18n="a9">購入した方が個人で所有する Mac に、Personal は 3 台、Lifetime は 5 台まで入れられます。それぞれの Mac に同じキーを貼り付けてください。Mac を買い替えるときは、古い Mac で解除してから、新しい Mac に貼り付けます。KumoBar が端末の情報を集めることはありません。</p></details>
       <details><summary data-i18n="q10">支払い方法と領収書について教えてください。</summary><p data-i18n="a10">決済は、Paddle.com が販売者（Merchant of Record）として行います。クレジットカード、Apple Pay、PayPal などが使えます（国や端末によって変わります）。各国の消費税や VAT の計算と納付も Paddle が行い、領収書は Paddle からメールで届きます。</p></details>
